@@ -11,7 +11,10 @@ def find_route(client, source, destination):
 def test_shortest_route(client, network):
     response = find_route(client, "ServerA", "ServerD")
     assert response.status_code == 200
-    assert response.json() == {"total_latency": 23.4, "path": ["ServerA", "ServerB", "ServerD"]}
+    assert response.json() == {
+        "total_latency": 23.4,
+        "path": ["ServerA", "ServerB", "ServerD"],
+    }
 
 
 def test_no_path(client, network):

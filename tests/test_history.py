@@ -5,7 +5,11 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture
 def history(client, network):
-    for source, destination in [("ServerA", "ServerD"), ("ServerB", "ServerD"), ("ServerA", "ServerB")]:
+    for source, destination in [
+        ("ServerA", "ServerD"),
+        ("ServerB", "ServerD"),
+        ("ServerA", "ServerB"),
+    ]:
         body = {"source": source, "destination": destination}
         client.post("/routes/shortest", body, format="json")
 

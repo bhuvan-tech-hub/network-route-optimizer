@@ -3,11 +3,11 @@
 A Django REST API to store servers (nodes) and network links (edges) with latency,
 find the fastest route between two servers, and see the history of route searches.
 
-**Tech:** Python, Django, Django REST Framework, MySQL / SQLite, pytest, Docker, GitHub Actions
+**Tech:** Python, Django, Django REST Framework, MySQL / SQLite, pytest, GitHub Actions
 
 ## How to run
 
-**Option 1: Python (uses SQLite, no setup)**
+**Run locally (uses SQLite, no setup)**
 
 ```bash
 python -m venv .venv
@@ -15,12 +15,6 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver
-```
-
-**Option 2: Docker (uses MySQL)**
-
-```bash
-docker compose up --build
 ```
 
 The API runs on http://localhost:8000
@@ -50,6 +44,26 @@ curl -X POST localhost:8000/routes/shortest -H "Content-Type: application/json" 
 
 {"total_latency": 23.4, "path": ["ServerA", "ServerB", "ServerD"]}
 ```
+
+## Sample run
+
+Using the example network from the exercise:
+
+```
+ServerA --12.5--> ServerB --10.9--> ServerD
+   |                                   ^
+   +----30----> ServerC -----5---------+
+```
+
+| Request | Response |
+|---|---|
+| `POST /routes/shortest` `{"source":"ServerA","destination":"ServerD"}` | `200` `{"total_latency": 23.4, "path": ["ServerA","ServerB","ServerD"]}` |
+| `POST /routes/shortest` `{"source":"ServerD","destination":"ServerA"}` | `404` `{"error": "No path exists between ServerD and ServerA"}` |
+| `POST /nodes` `{"name":"ServerA"}` (again) | `400` duplicate name |
+| `POST /edges` with `"latency": 0` | `400` latency must be greater than 0 |
+| `GET /routes/history?source=ServerA&limit=5` | `200` list of past searches, newest first |
+
+Tests: `pytest -v` gives 17 passed (also run automatically by GitHub Actions on every push).
 
 ## Design decisions
 
